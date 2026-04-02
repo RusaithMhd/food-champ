@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ShoppingBag, Plus, Minus, CreditCard } from 'lucide-react';
+import { useNotification } from '../context/NotificationContext';
 import './Order.css';
 
 import img1 from '../assets/Menu/Item (1).jpeg';
@@ -25,8 +26,11 @@ const ORDER_MENU = [
 ];
 
 const Order = () => {
+  const { showNotification } = useNotification();
   const [cart, setCart] = useState([]);
   const [checkout, setCheckout] = useState(false);
+  const [checkoutForm, setCheckoutForm] = useState({ address: '', phone: '' });
+  const [placing, setPlacing] = useState(false);
 
   const addToCart = (item) => {
     const existing = cart.find(c => c.id === item.id);
@@ -34,6 +38,7 @@ const Order = () => {
       setCart(cart.map(c => c.id === item.id ? { ...c, qty: c.qty + 1 } : c));
     } else {
       setCart([...cart, { ...item, qty: 1 }]);
+      showNotification(`${item.name} added to cart.`, 'success', 2500);
     }
   };
 
@@ -41,12 +46,37 @@ const Order = () => {
     const existing = cart.find(c => c.id === id);
     if (existing.qty === 1) {
       setCart(cart.filter(c => c.id !== id));
+      showNotification(`${existing.name} removed from cart.`, 'info', 2500);
     } else {
       setCart(cart.map(c => c.id === id ? { ...c, qty: c.qty - 1 } : c));
     }
   };
 
   const total = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
+
+  const handleCheckoutChange = (e) => {
+    setCheckoutForm({ ...checkoutForm, [e.target.name]: e.target.value });
+  };
+
+  const handlePlaceOrder = (e) => {
+    e.preventDefault();
+    if (!checkoutForm.address.trim() || !checkoutForm.phone.trim()) {
+      showNotification('Please provide your delivery address and contact number.', 'error', 4000);
+      return;
+    }
+    setPlacing(true);
+    setTimeout(() => {
+      setPlacing(false);
+      setCart([]);
+      setCheckout(false);
+      setCheckoutForm({ address: '', phone: '' });
+      showNotification(
+        `Order confirmed! Your meal is being prepared and will arrive shortly.`,
+        'success',
+        6000
+      );
+    }, 1600);
+  };
 
   return (
     <div className="order-page container">
@@ -78,7 +108,7 @@ const Order = () => {
           </div>
 
           <div className="order-cart glass-panel">
-            <h2><ShoppingBag size={20} style={{marginRight: '8px', verticalAlign: 'text-bottom'}} /> Your Cart</h2>
+            <h2><ShoppingBag size={20} style={{ marginRight: '8px', verticalAlign: 'text-bottom' }} /> Your Cart</h2>
             {cart.length === 0 ? (
               <p className="empty-cart">Your cart is elegantly empty.</p>
             ) : (
@@ -90,41 +120,67 @@ const Order = () => {
                       <p>Rs {(item.price * item.qty).toLocaleString()}</p>
                     </div>
                     <div className="cart-controls">
-                      <button onClick={() => removeFromCart(item.id)}><Minus size={14}/></button>
+                      <button onClick={() => removeFromCart(item.id)}><Minus size={14} /></button>
                       <span>{item.qty}</span>
-                      <button onClick={() => addToCart(item)}><Plus size={14}/></button>
+                      <button onClick={() => addToCart(item)}><Plus size={14} /></button>
                     </div>
                   </div>
                 ))}
-                
+
                 <div className="cart-total">
                   <h3>Total</h3>
                   <h3 className="gold-text">Rs {total.toLocaleString()}</h3>
                 </div>
-                <button className="btn-primary w-100" onClick={() => setCheckout(true)}>Proceed to Checkout</button>
+                <button className="btn-primary w-100" onClick={() => setCheckout(true)}>
+                  Proceed to Checkout
+                </button>
               </div>
             )}
           </div>
         </div>
       ) : (
         <div className="checkout-view glass-panel">
-          <h2><CreditCard size={24} style={{marginRight: '10px', verticalAlign: 'bottom'}} /> Secure Checkout</h2>
-          <form className="checkout-form" onSubmit={(e) => { e.preventDefault(); alert('Order Placed Successfully! (Mock)'); setCart([]); setCheckout(false); }}>
+          <h2>
+            <CreditCard size={24} style={{ marginRight: '10px', verticalAlign: 'bottom' }} />
+            Secure Checkout
+          </h2>
+          <form className="checkout-form" onSubmit={handlePlaceOrder} noValidate>
             <div className="form-group">
               <label>Delivery Address</label>
-              <textarea rows="3" required placeholder="Enter full address in Oluvil..."></textarea>
+              <textarea
+                name="address"
+                rows="3"
+                value={checkoutForm.address}
+                onChange={handleCheckoutChange}
+                placeholder="Enter full address in Oluvil…"
+              />
             </div>
             <div className="form-group">
               <label>Contact Number</label>
-              <input type="text" required placeholder="+94 7X XXX XXXX" />
+              <input
+                type="text"
+                name="phone"
+                value={checkoutForm.phone}
+                onChange={handleCheckoutChange}
+                placeholder="+94 7X XXX XXXX"
+              />
             </div>
             <div className="payment-summary">
               <h3>Amount Due: <span className="gold-text">Rs {total.toLocaleString()}</span></h3>
               <p>Payment Method: Cash on Delivery (Card coming soon)</p>
             </div>
             <div className="checkout-actions">
-              <button type="button" className="btn-outline" onClick={() => setCheckout(false)}>Back to Menu</button>
-              <button type="submit" className="btn-primary">Confirm Order</button>
+              <button
+                type="button"
+                className="btn-outline"
+                onClick={() => setCheckout(false)}
+                disabled={placing}
+              >
+                Back to Menu
+              </button>
+              <button type="submit" className="btn-primary" disabled={placing}>
+                {placing ? 'Placing Order…' : 'Confirm Order'}
+              </button>
             </div>
           </form>
         </div>

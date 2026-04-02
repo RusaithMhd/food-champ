@@ -1,0 +1,208 @@
+/* ============================
+   Toast Notification System
+   ============================ */
+
+@keyframes toastSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateX(100%) scale(0.92);
+  }
+  60% {
+    transform: translateX(-6px) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes toastSlideOut {
+  0% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(120%) scale(0.88);
+  }
+}
+
+@keyframes progressBar {
+  0% { width: 100%; }
+  100% { width: 0%; }
+}
+
+/* Notification Stack Container */
+.notification-stack {
+  position: fixed;
+  top: 90px;
+  right: 20px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  pointer-events: none;
+  max-width: 380px;
+  width: calc(100vw - 40px);
+}
+
+/* Individual Toast */
+.toast-notification {
+  pointer-events: all;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  animation: toastSlideIn 0.48s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.5),
+    0 1px 0 rgba(255, 255, 255, 0.05) inset;
+}
+
+.toast-notification.exiting {
+  animation: toastSlideOut 0.36s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* Type Variants */
+.toast-notification.success {
+  background: linear-gradient(135deg, rgba(22, 22, 22, 0.92) 0%, rgba(12, 12, 12, 0.96) 100%);
+  border: 1px solid rgba(241, 92, 0, 0.35);
+}
+
+.toast-notification.error {
+  background: linear-gradient(135deg, rgba(30, 10, 10, 0.92) 0%, rgba(15, 5, 5, 0.96) 100%);
+  border: 1px solid rgba(255, 76, 76, 0.35);
+}
+
+.toast-notification.info {
+  background: linear-gradient(135deg, rgba(15, 18, 30, 0.92) 0%, rgba(8, 10, 20, 0.96) 100%);
+  border: 1px solid rgba(100, 160, 255, 0.3);
+}
+
+/* Icon */
+.toast-icon {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+
+.toast-notification.success .toast-icon {
+  background: rgba(241, 92, 0, 0.12);
+}
+
+.toast-notification.error .toast-icon {
+  background: rgba(255, 76, 76, 0.12);
+}
+
+.toast-notification.info .toast-icon {
+  background: rgba(100, 160, 255, 0.1);
+}
+
+/* Content */
+.toast-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.toast-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  margin-bottom: 3px;
+  color: var(--color-white);
+}
+
+.toast-content p {
+  font-size: 0.82rem;
+  color: rgba(245, 245, 245, 0.7);
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* Close Button */
+.toast-close {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: rgba(245, 245, 245, 0.4);
+  padding: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+  margin-top: 1px;
+}
+
+.toast-close:hover {
+  color: var(--color-white);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Progress Bar */
+.toast-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  border-radius: 0 0 16px 16px;
+  animation: progressBar var(--duration, 4000ms) linear forwards;
+}
+
+.toast-notification.success .toast-progress {
+  background: linear-gradient(90deg, #bc8205, #f15c00);
+}
+
+.toast-notification.error .toast-progress {
+  background: linear-gradient(90deg, #ff4c4c, #ff7878);
+}
+
+.toast-notification.info .toast-progress {
+  background: linear-gradient(90deg, #3a7cec, #64a0ff);
+}
+
+/* Glow accent line top */
+.toast-notification::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  border-radius: 16px 16px 0 0;
+}
+
+.toast-notification.success::before {
+  background: linear-gradient(90deg, transparent, rgba(241, 92, 0, 0.5), transparent);
+}
+
+.toast-notification.error::before {
+  background: linear-gradient(90deg, transparent, rgba(255, 76, 76, 0.5), transparent);
+}
+
+.toast-notification.info::before {
+  background: linear-gradient(90deg, transparent, rgba(100, 160, 255, 0.4), transparent);
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .notification-stack {
+    top: 75px;
+    right: 12px;
+    left: 12px;
+    max-width: 100%;
+    width: auto;
+  }
+}
